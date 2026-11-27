@@ -115,8 +115,9 @@ deployed.
 
 ## Open questions for the team
 
-- Backend stack: **proposed** Supabase Edge Functions (the Upstash token must stay
-  server-side, and no separate server is needed). Waiting for the team to agree.
+- Backend stack: **proposed** Supabase Edge Functions. The team app
+  (`anchor-app`, React + Vite) runs only in the browser, so the Upstash token
+  must stay in a function, never in a `VITE_` variable. Waiting for the team to agree.
 - Redis client and env vars (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`):
   owned by the Panic Button & Redis role (`supabase/functions/_shared/redis.ts`).
 - Confirm the per-goal streak cache entry above with the Streak Engine owner
@@ -124,8 +125,4 @@ deployed.
 - Her grace-day and time-zone rules are still "pending team approval". Proposed:
   one time zone per user on the profile. Today the TTL uses `recovery_goals.time_zone`;
   moving it to the profile only changes `loadGoals` in `supabase/functions/_shared/db.ts`.
-- `streak_stats` has no `user_id` column and is a normal view, so by default it runs
-  with its owner's rights and may let any signed-in user read other users' streaks.
-  For Sahar: add `security_invoker = true` (or a `user_id` column plus a filter) so it
-  respects RLS. The functions here filter by the user's own goal ids either way.
 - Whether `panic_events` gets partitioned in Sprint 2 (the primary key already allows it).

@@ -1,6 +1,7 @@
 -- ANCHOR: Panic Button RLS check for the shared Supabase project.
--- Run in the Supabase SQL Editor AFTER the panic button SQL files are applied.
--- Needs at least 2 users in Authentication > Users (the first two are used).
+-- Run in the Supabase SQL Editor AFTER database/03_panic_button.sql is applied.
+-- Needs at least 2 users with a profile (sign up 2 users in the app; the
+-- first two profiles are used).
 --
 -- The result appears as an ERROR message on purpose. That is how this script
 -- guarantees NOTHING is saved: the error rolls back every test row it created.
@@ -9,10 +10,11 @@ declare
   a uuid; b uuid;
   a_sees int; b_sees int; b_upd int; b_del int; b_ins text;
 begin
-  select id into a from auth.users order by created_at limit 1;
-  select id into b from auth.users order by created_at offset 1 limit 1;
+  -- From profiles, not auth.users: panic_events.user_id references profiles.
+  select id into a from public.profiles order by created_at limit 1;
+  select id into b from public.profiles order by created_at offset 1 limit 1;
   if a is null or b is null then
-    raise exception 'Need at least 2 users in Authentication > Users first.';
+    raise exception 'Need at least 2 users with a profile first.';
   end if;
 
   -- act as user A

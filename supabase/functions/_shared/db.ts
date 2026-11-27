@@ -77,7 +77,7 @@ export function createDb(client: SupabaseClient, log: (message: string) => void)
         occurred_at: event.occurredAt,
         message_id: event.messageId,
       };
-      // goal_id only exists after database/schema/panic_events_goal_link.sql.
+      // Only sent when set; goal_id is optional (database/03_panic_button.sql).
       if (event.goalId) row.goal_id = event.goalId;
       const { error } = await client.from("panic_events").insert(row);
       if (error) fail("saving panic event", error);

@@ -7,7 +7,7 @@ What is here and how to use it. Design reasons are in
 
 | Piece | Where |
 |---|---|
-| Tables, security policies, starter messages | `database/schema/`, `database/rls/`, `database/seed/` (already on the shared Supabase) |
+| Tables, security policies, starter messages | `database/03_panic_button.sql`, `database/03_panic_button_seed.sql` (an earlier version is on the shared Supabase; see below to upgrade it) |
 | `POST /panic`, `PATCH /panic/:id` | `supabase/functions/panic` |
 | Reminders: `GET/POST /reminders`, `DELETE /reminders/:id` | `supabase/functions/reminders` |
 | Streak cache refresh/delete, for the Streak Engine | `supabase/functions/streak-cache` |
@@ -67,9 +67,20 @@ await supabase.functions.invoke("streak-cache", { method: "DELETE", body: { goal
 
 If you call it from your own server code instead, import `writeStreakCache` / `deleteStreakCache` from `supabase/functions/_shared/streakCache.ts`. A missed call is harmless: the entry expires within 10 minutes (or at the goal's local midnight) and the panic screen falls back to the database.
 
-## After the Streak Engine SQL is on the shared Supabase
+## Applying or upgrading the database
 
-1. Run `database/schema/panic_events_goal_link.sql`, then `database/rls/panic_events_goal_link_rls.sql`.
+Run order: `01` (auth, profiles), `02` (Streak Engine, recovery_goals), then
+`database/03_panic_button.sql` and `database/03_panic_button_seed.sql`.
+
+The shared Supabase has an earlier version of these tables. Re-running
+`03_panic_button.sql` upgrades them in place: `user_id` moves to
+`public.profiles`, and `goal_id` plus the goal ownership check are added.
+Every existing user needs a `profiles` row first; if the file stops on a
+foreign key error, Role 1 backfills them (see the comment in section 4 of the file).
+
+Then:
+
+1. Run `database/tests/panic_button_rls_test.sql` again.
 2. Press the panic button with a `goalId` and check that the event row has it.
 3. Streaks start appearing in the `POST /panic` response with no code change.
 
