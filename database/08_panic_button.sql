@@ -1,10 +1,10 @@
 -- =====================================================================
 -- Anchor | Role 4: Panic Button & Redis Caching
--- File 03: motivational messages, personal reminders, panic events, RLS
+-- File 08: motivational messages, personal reminders, panic events, RLS
 --
 -- Run in the Supabase SQL Editor AFTER the auth file (01, public.profiles)
--- and the Streak Engine file (02, public.recovery_goals).
--- Then run 03_panic_button_seed.sql for the starter messages.
+-- and the Streak Engine files (02 to 07, public.recovery_goals).
+-- Then run 08_panic_button_seed.sql for the starter messages.
 --
 -- Follows the team convention in 01_auth_profiles_rls.sql: user_id defaults
 -- to auth.uid() and references public.profiles(id).

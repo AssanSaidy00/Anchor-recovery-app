@@ -7,7 +7,7 @@ What is here and how to use it. Design reasons are in
 
 | Piece | Where |
 |---|---|
-| Tables, security policies, starter messages | `database/03_panic_button.sql`, `database/03_panic_button_seed.sql` (an earlier version is on the shared Supabase; see below to upgrade it) |
+| Tables, security policies, starter messages | `database/08_panic_button.sql`, `database/08_panic_button_seed.sql` (an earlier version is on the shared Supabase; see below to upgrade it) |
 | `POST /panic`, `PATCH /panic/:id` | `supabase/functions/panic` |
 | Reminders: `GET/POST /reminders`, `DELETE /reminders/:id` | `supabase/functions/reminders` |
 | Streak cache refresh/delete, for the Streak Engine | `supabase/functions/streak-cache` |
@@ -70,10 +70,10 @@ If you call it from your own server code instead, import `writeStreakCache` / `d
 ## Applying or upgrading the database
 
 Run order: `01` (auth, profiles), `02` (Streak Engine, recovery_goals), then
-`database/03_panic_button.sql` and `database/03_panic_button_seed.sql`.
+`database/08_panic_button.sql` and `database/08_panic_button_seed.sql`.
 
 The shared Supabase has an earlier version of these tables. Re-running
-`03_panic_button.sql` upgrades them in place: `user_id` moves to
+`08_panic_button.sql` upgrades them in place: `user_id` moves to
 `public.profiles`, and `goal_id` plus the goal ownership check are added.
 Every existing user needs a `profiles` row first; if the file stops on a
 foreign key error, Role 1 backfills them (see the comment in section 4 of the file).

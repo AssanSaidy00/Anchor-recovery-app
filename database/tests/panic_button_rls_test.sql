@@ -1,5 +1,5 @@
 -- ANCHOR: Panic Button RLS check for the shared Supabase project.
--- Run in the Supabase SQL Editor AFTER database/03_panic_button.sql is applied.
+-- Run in the Supabase SQL Editor AFTER database/08_panic_button.sql is applied.
 -- Needs at least 2 users with a profile (sign up 2 users in the app; the
 -- first two profiles are used).
 --

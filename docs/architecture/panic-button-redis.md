@@ -1,10 +1,10 @@
 # Panic Button & Redis Caching: Design Note
 
-Sprint 1 (Weeks 3-6). Owner: Panic Button / Redis. Database files:
-`database/03_panic_button.sql` (tables, goal link and RLS; run after the auth
-file 01 and the Streak Engine file 02) and `database/03_panic_button_seed.sql`
-(starter messages). User-owned tables follow the team convention: `user_id`
-defaults to `auth.uid()` and references `public.profiles(id)`.
+Sprint 1 (Weeks 3-6). Owner: Panic Button / Redis. Database files live in
+`database/schema/panic_button.sql`, `database/rls/panic_button_rls.sql` and
+`database/seed/motivational_messages.sql`. Linking events to recovery goals is
+a separate step: `database/schema/panic_events_goal_link.sql` and
+`database/rls/panic_events_goal_link_rls.sql` (run after the Streak Engine schema).
 
 ## Goal
 
@@ -115,14 +115,16 @@ deployed.
 
 ## Open questions for the team
 
-- Backend stack: **proposed** Supabase Edge Functions. The team app
-  (`anchor-app`, React + Vite) runs only in the browser, so the Upstash token
-  must stay in a function, never in a `VITE_` variable. Waiting for the team to agree.
+- Backend stack: **proposed** Supabase Edge Functions (the Upstash token must stay
+  server-side, and no separate server is needed). Waiting for the team to agree.
 - Redis client and env vars (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`):
   owned by the Panic Button & Redis role (`supabase/functions/_shared/redis.ts`).
 - Confirm the per-goal streak cache entry above with the Streak Engine owner
   (Sahar), including who writes it and when it is invalidated.
-- Her grace-day and time-zone rules are still "pending team approval". Proposed:
-  one time zone per user on the profile. Today the TTL uses `recovery_goals.time_zone`;
-  moving it to the profile only changes `loadGoals` in `supabase/functions/_shared/db.ts`.
+- Time zone: one per user, read from `profiles.timezone` (default `UTC`) in `loadGoals`
+  (`supabase/functions/_shared/db.ts`). It sets the streak cache TTL (until local
+  midnight, capped at 10 minutes). Matches Sahar's `streak_stats`, which also uses
+  `profiles.timezone`.
+- `streak_stats` has no `user_id` column but is now `security_invoker = true`, so RLS
+  applies. The functions still filter by the user's own goal ids as a second guard.
 - Whether `panic_events` gets partitioned in Sprint 2 (the primary key already allows it).

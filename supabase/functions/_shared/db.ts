@@ -30,26 +30,28 @@ export function createDb(client: SupabaseClient, log: (message: string) => void)
     },
 
     // The Streak Engine tables may not exist yet (or the schema may change),
-    // so any error here means "no goals" and the panic screen still works.
-    // When the time zone moves to the profile (team decision pending), only
-    // this method needs to change.
+    // so any error loading goals means "no goals" and the panic screen still
+    // works. The time zone lives on the profile (profiles.timezone, one per
+    // user, defaults to UTC); if it cannot be read we fall back to UTC.
     async loadGoals(userId) {
-      const { data, error } = await client
-        .from("recovery_goals")
-        .select("goal_id, time_zone")
-        .eq("user_id", userId);
-      if (error) {
-        log(`loading goals skipped (${error.code ?? "unknown"})`);
+      const [goalsRes, profileRes] = await Promise.all([
+        client.from("recovery_goals").select("goal_id").eq("user_id", userId),
+        client.from("profiles").select("timezone").eq("id", userId).maybeSingle(),
+      ]);
+      if (goalsRes.error) {
+        log(`loading goals skipped (${goalsRes.error.code ?? "unknown"})`);
         return [];
       }
-      return (data ?? []).map((row: { goal_id: string; time_zone: string }): GoalInfo => ({
+      const timeZone = profileRes.data?.timezone || "UTC";
+      return (goalsRes.data ?? []).map((row: { goal_id: string }): GoalInfo => ({
         goalId: row.goal_id,
-        timeZone: row.time_zone,
+        timeZone,
       }));
     },
 
     // streak_stats has no user_id column, so callers must pass only goal ids
-    // that came from loadGoals (which RLS limits to the signed-in user).
+    // that came from loadGoals (which RLS limits to the signed-in user). The
+    // view is security_invoker, so RLS also applies inside it.
     async loadStreakStats(goalIds) {
       if (goalIds.length === 0) return [];
       const { data, error } = await client
@@ -77,7 +79,7 @@ export function createDb(client: SupabaseClient, log: (message: string) => void)
         occurred_at: event.occurredAt,
         message_id: event.messageId,
       };
-      // Only sent when set; goal_id is optional (database/03_panic_button.sql).
+      // goal_id only exists after database/schema/panic_events_goal_link.sql.
       if (event.goalId) row.goal_id = event.goalId;
       const { error } = await client.from("panic_events").insert(row);
       if (error) fail("saving panic event", error);
