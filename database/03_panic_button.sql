@@ -1,5 +1,5 @@
 -- =====================================================================
--- Anchor | Role 3: Panic Button & Redis Caching
+-- Anchor | Role 4: Panic Button & Redis Caching
 -- File 03: motivational messages, personal reminders, panic events, RLS
 --
 -- Run in the Supabase SQL Editor AFTER the auth file (01, public.profiles)

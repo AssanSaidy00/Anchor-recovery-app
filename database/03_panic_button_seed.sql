@@ -1,4 +1,4 @@
--- Anchor | Role 3: starter content for the panic button.
+-- Anchor | Role 4: starter content for the panic button.
 -- Run after 03_panic_button.sql. Safe to re-run.
 -- Edit freely; the team can add more.
 -- The 'crisis' rows are US resources; revisit if the app targets other regions.
